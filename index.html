@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetPilot - Hotspot Access Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            NetPilot
+            <small>Hotspot Access Management</small>
+        </div>
+
+        <nav class="sidebar">
+            <a href="#" data-view="dashboard" class="active">Dashboard</a>
+            <a href="#" data-view="devices">Device Management</a>
+            <a href="#" data-view="bandwidth">Traffic Engineering</a>
+            <a href="#" data-view="moderation">Content Moderation</a>
+            <a href="#" data-view="history">Activity History</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            NetPilot Hotspot Manager
+        </div>
+    </aside>
+
+    <main>
+        <section id="view-dashboard" class="view">
+            <h1>Dashboard</h1>
+            <p class="subtitle">Ringkasan aktivitas hotspot.</p>
+
+            <div class="stats">
+                <div class="card">
+                    <h3>Total Devices</h3>
+                    <span id="s-devices">0</span>
+                </div>
+                <div class="card">
+                    <h3>Blocked Devices</h3>
+                    <span id="s-blocked-dev">0</span>
+                </div>
+                <div class="card">
+                    <h3>Blocked Websites</h3>
+                    <span id="s-sites">0</span>
+                </div>
+                <div class="card">
+                    <h3>Global Bandwidth</h3>
+                    <span id="s-limit">0 Mbps</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Traffic Engineering Preview</h2>
+                <p>Pratinjau perintah konfigurasi traffic engineering.</p>
+                <button id="btn-preview" type="button">Preview Configuration</button>
+                <pre id="preview" class="hidden"></pre>
+            </div>
+        </section>
+
+        <section id="view-devices" class="view hidden">
+            <h1>Device Management</h1>
+            <p class="subtitle">Kelola perangkat yang terhubung ke hotspot.</p>
+
+            <div class="card">
+                <h2>Register New Device</h2>
+                <form id="device-form" class="form-row">
+                    <input name="name" placeholder="Device name" required>
+                    <input name="mac_address" placeholder="MAC Address" required>
+                    <input name="max_down_mbps" type="number" min="0" step="0.1" placeholder="Download limit (Mbps)">
+                    <input name="quota_mb" type="number" min="0" placeholder="Quota (MB)">
+                    <button type="submit">Add Device</button>
+                </form>
+            </div>
+
+            <div class="card">
+    <h2>Connected Devices</h2>
+    <p class="subtitle">
+        Perangkat yang terdeteksi secara otomatis oleh Hotspot Shaper.
+    </p>
+
+    <p id="connected-empty" class="empty hidden">
+        Belum ada perangkat yang terhubung.
+    </p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Device IP</th>
+                    <th>MAC Address</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Current Speed</th>
+                    <th>Transferred</th>
+                </tr>
+            </thead>
+
+            <tbody id="connected-rows"></tbody>
+        </table>
+    </div>
+</div>
+
+            <div class="card">
+                <h2>Registered Devices</h2>
+                <p id="device-empty" class="empty hidden">Belum ada perangkat terdaftar.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>MAC Address</th>
+                                <th>Download Limit</th>
+                                <th>Quota</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="device-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-bandwidth" class="view hidden">
+            <h1>Traffic Engineering</h1>
+            <p class="subtitle">Pengaturan kapasitas dan pemantauan penggunaan bandwidth.</p>
+
+            <div class="card">
+                <h2>Global Bandwidth Limit</h2>
+                <form id="global-form" class="form-row">
+                    <input id="global-limit" type="number" min="0.1" step="0.1" required>
+                    <span>Mbps</span>
+                    <button type="submit">Save Limit</button>
+                </form>
+            </div>
+
+
+<div class="card">
+    <h2>Real-Time Traffic Monitoring</h2>
+    <p class="subtitle">
+        Pemantauan penggunaan bandwidth berdasarkan kategori.
+    </p>
+
+    <div class="traffic-summary">
+        <span>Mode: <strong id="traffic-mode">-</strong></span>
+        <span>Capacity: <strong id="traffic-capacity">0 Mbps</strong></span>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="traffic-chart"></canvas>
+    </div>
+</div>
+
+
+            <div class="card">
+                <h2>Device Bandwidth Usage</h2>
+                <div id="usage-list"></div>
+            </div>
+        </section>
+
+        <section id="view-moderation" class="view hidden">
+            <h1>Content Moderation</h1>
+            <p class="subtitle">Kelola website yang masuk daftar blokir.</p>
+
+            <div class="card">
+                <h2>Add Website to Blocklist</h2>
+                <form id="block-form" class="form-row">
+                    <input name="domain" placeholder="example.com" required>
+                    <input name="category" placeholder="Category" required>
+                    <button type="submit">Add Website</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Blocked Websites</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Domain</th>
+                                <th>Category</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="block-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Access Check</h2>
+                <form id="check-form" class="form-row">
+                    <select id="check-mac" name="mac_address">
+                        <option value="">(tanpa perangkat)</option>
+                    </select>
+                    <input name="domain" placeholder="Website domain">
+                    <button type="submit">Check Access</button>
+                </form>
+                <p id="check-result"></p>
+            </div>
+        </section>
+
+        <section id="view-history" class="view hidden">
+            <h1>Activity History</h1>
+            <p class="subtitle">Catatan aktivitas sistem NetPilot.</p>
+
+            <div class="card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Activity</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+</body>
+</html>

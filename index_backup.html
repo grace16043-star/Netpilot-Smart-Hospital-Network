@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NetPilot – Hotspot Access Management</title>
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#14232d;--mut:#5d707c;--line:#dbe3e8;--pri:#0e6f78;--priInk:#fff;--ok:#1b7f4b;--okb:#dff3e7;--wa:#8a5a00;--wab:#fdefc9;--er:#b3321c;--erb:#fbe1db;--gr:#4b5b66;--grb:#e6ebee;--bl:#1f5fa8;--blb:#dce9f8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171d;--card:#16232b;--ink:#e6eef2;--mut:#93a5b0;--line:#27373f;--pri:#3cb4bd;--priInk:#06242a;--ok:#6fd59b;--okb:#163a28;--wa:#f0c15a;--wab:#3d2f0b;--er:#ff9a85;--erb:#431d15;--gr:#b4c2cb;--grb:#243139;--bl:#8cbcf0;--blb:#17304d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171d;--card:#16232b;--ink:#e6eef2;--mut:#93a5b0;--line:#27373f;--pri:#3cb4bd;--priInk:#06242a;--ok:#6fd59b;--okb:#163a28;--wa:#f0c15a;--wab:#3d2f0b;--er:#ff9a85;--erb:#431d15;--gr:#b4c2cb;--grb:#243139;--bl:#8cbcf0;--blb:#17304d;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:210px;background:var(--card);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font:700 20px Georgia,serif;padding:4px 8px 12px;color:var(--pri)}
+.brand small{display:block;font:12px "Segoe UI",sans-serif;color:var(--mut)}
+nav button{all:unset;display:block;width:100%;padding:9px 10px;border-radius:6px;cursor:pointer;color:var(--mut)}
+nav button:hover{background:var(--grb)}nav button.on{background:var(--pri);color:var(--priInk);font-weight:600}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.who{margin-top:auto;font-size:13px;color:var(--mut)}
+main{flex:1;min-width:0;padding:22px 26px}
+h1{font:700 26px Georgia,serif;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 18px}
+.sim{background:var(--wab);color:var(--wa);padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.st b{display:block;font-size:26px}.st span{color:var(--mut);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px}
+.panel h2{font-size:16px;margin:0 0 10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ov{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}th{color:var(--mut);font-weight:600}
+td small{display:block;color:var(--mut)}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.bar input,.bar select{width:auto;min-width:150px}
+.btn{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.p{background:var(--pri);color:var(--priInk);border-color:var(--pri)}.btn.d{color:var(--er);border-color:var(--er)}
+.btn.s{padding:4px 8px;font-size:13px;margin:0 4px 4px 0}
+.pill{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.approved{background:var(--okb);color:var(--ok)}.pending{background:var(--wab);color:var(--wa)}.blocked,.rejected{background:var(--erb);color:var(--er)}.suspended{background:var(--blb);color:var(--bl)}.expired{background:var(--grb);color:var(--gr)}
+.pols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pol{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--card)}.pol h3{margin:0 0 6px;font-size:15px}
+.tag{display:inline-block;background:var(--grb);border-radius:4px;padding:1px 6px;margin:2px 2px 0 0;font-size:12px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(460px,94vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}label.ck{display:flex;gap:8px;align-items:center;color:var(--ink);margin:4px 0}label.ck input{width:auto}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.empty{color:var(--mut);padding:18px;text-align:center}
+@media(max-width:760px){body{display:block}aside{position:static;width:auto;height:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.brand{width:100%}nav{display:flex;flex-wrap:wrap}.who{margin:0;width:100%}main{padding:16px}}
+</style></head><body>
+<aside><div class="brand">NetPilot<small>Hotspot Access Management</small></div>
+<nav id="nav"></nav>
+<div class="who"><label for="role">Masuk sebagai</label><select id="role"><option value="admin">Administrator</option><option value="user">Pengguna (Rani Putri)</option></select></div></aside>
+<main id="main"></main><dialog id="dlg"></dialog>
+<script>
+const KEY='netpilot_v1',H=36e5,D=24*H,ME='Rani Putri';
+const CATS=['Portal akademik','Jurnal & riset','Email & kolaborasi','Sistem administrasi','Media sosial','Streaming video','Unduhan besar'];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ST={approved:'Disetujui',pending:'Menunggu',rejected:'Ditolak',suspended:'Ditangguhkan',expired:'Kedaluwarsa',blocked:'Diblokir'};
+let S,role='admin',page='dash',q='',fs='';
+function seed(){const n=Date.now(),d=(o)=>Object.assign({sid:'',type:'Laptop',reason:'',policy:'',bw:5,start:0,end:0,usage:0,on:false,since:0,by:'',block:''},o);
+return{id:20,policies:{Academic:['Portal akademik','Email & kolaborasi','Jurnal & riset'],Research:['Jurnal & riset','Portal akademik','Email & kolaborasi','Unduhan besar'],Administrative:['Sistem administrasi','Email & kolaborasi','Portal akademik'],Personal:['Email & kolaborasi','Media sosial'],Restricted:['Portal akademik']},
+dev:[d({id:1,owner:ME,sid:'2210512045',name:'Laptop Rani',mac:'3C:22:FB:10:A4:91',purpose:'Academic',status:'approved',policy:'Academic',bw:10,start:n-2*D,end:n+5*D,usage:820,on:true,since:n-2*H,by:'Admin'}),
+d({id:2,owner:'Budi Santoso',sid:'2210512101',name:'ThinkPad Budi',mac:'A8:5E:45:7C:12:0B',purpose:'Research',status:'approved',policy:'Research',bw:20,start:n-D,end:n+20*D,usage:2310,on:true,since:n-5*H,by:'Admin'}),
+d({id:3,owner:'Dewi Lestari',sid:'EMP-0042',name:'iPhone Dewi',mac:'F0:18:98:AB:77:C3',type:'Ponsel',purpose:'Administrative',status:'approved',policy:'Administrative',bw:8,start:n-3*D,end:n+2*H,usage:410,on:true,since:n-H,by:'Admin'}),
+d({id:4,owner:'Tamu: Pak Anton',name:'Galaxy Tab',mac:'5C:E8:EB:33:0D:52',type:'Tablet',purpose:'Personal',status:'pending',reason:'Menghadiri seminar tamu, butuh email.'}),
+d({id:5,owner:'Sari Wulandari',sid:'2210512230',name:'Asus Vivobook',mac:'08:62:66:C1:9E:44',purpose:'Academic',status:'pending',reason:'Mengunduh materi kuliah dan mengisi KRS.'}),
+d({id:6,owner:'Eko Prasetyo',sid:'2210512310',name:'Redmi Note',mac:'64:CC:2E:09:B8:E1',type:'Ponsel',purpose:'Personal',status:'blocked',block:'Mengunduh torrent berulang kali.',by:'Admin',end:n-D}),
+d({id:7,owner:'Hana Putri',sid:'2210512188',name:'MacBook Hana',mac:'DC:A9:04:5F:6B:20',purpose:'Research',status:'suspended',policy:'Research',bw:15,start:n-4*D,end:n+9*D,usage:5120,by:'Admin'}),
+d({id:8,owner:'Rudi Hartono',sid:'EMP-0107',name:'PC Lab 3',mac:'00:1B:44:11:3A:B7',type:'Desktop',purpose:'Administrative',status:'expired',policy:'Administrative',bw:5,start:n-10*D,end:n-D,usage:980,by:'Admin'})],
+log:[{t:n-4*H,m:'Admin menyetujui Laptop Rani (Academic, 10 Mbps)'},{t:n-H,m:'Dewi Lestari terhubung dengan iPhone Dewi'},{t:n-.5*H,m:'Sari Wulandari mengajukan Asus Vivobook'}],hist:Array.from({length:30},()=>20+Math.random()*20)}}
+S=seed();
+let TOKEN=sessionStorage.getItem('np_pin')||'',MODE='sim',sv;
+async function api(p,b){const r=await fetch(p,{method:b?'POST':'GET',headers:{'x-token':TOKEN,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
+if(r.status===401){const t=prompt('PIN admin:');if(t){TOKEN=t;sessionStorage.setItem('np_pin',t);return api(p,b)}throw new Error('PIN')}return r.json()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(sv);sv=setTimeout(()=>api('/api/state',S).catch(()=>{}),300)};
+const log=m=>{S.log.unshift({t:Date.now(),m});S.log=S.log.slice(0,80)};
+const dt=t=>t?new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
+const dur=ms=>{const m=Math.max(0,ms/6e4|0);return(m/60|0)+' j '+m%60+' m'};
+const pill=s=>`<span class="pill ${s}">${ST[s]}</span>`;
+const mine=d=>role==='admin'||d.owner===ME;
+const find=id=>S.dev.find(x=>x.id==id);
+const MENU=[['dash','Dasbor','a'],['req','Permintaan akses'],['white','Whitelist','a'],['black','Blacklist','a'],['use','Pemakaian hotspot','a'],['pol','Kebijakan akses','a'],['log','Riwayat aktivitas','a']];
+function filt(list){return list.filter(d=>(!q||(d.name+d.owner+d.mac+d.sid).toLowerCase().includes(q.toLowerCase()))&&(!fs||d.status===fs||d.purpose===fs))}
+function bar(opts,add){return`<div class="bar"><input id="q" placeholder="Cari nama, MAC, ID" value="${esc(q)}" aria-label="Cari"><select id="fs" aria-label="Filter"><option value="">Semua</option>${opts.map(o=>`<option value="${o}" ${fs===o?'selected':''}>${ST[o]||o}</option>`).join('')}</select>${add||''}</div>`}
+function table(h,rows){return rows.length?`<div class="ov"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'<div class="empty">Belum ada data yang cocok.</div>'}
+const who=d=>`<b>${esc(d.owner)}</b><small>${esc(d.sid||'Tamu')}</small>`;
+const devc=d=>`${esc(d.name)}<small>${d.mac} · ${d.type}</small>`;
+function render(){
+const menu=MENU.filter(m=>role==='admin'||!m[2]);if(!menu.find(m=>m[0]===page))page='req';
+$('#nav').innerHTML=menu.map(m=>`<button data-go="${m[0]}" class="${page===m[0]?'on':''}">${m[1]}</button>`).join('');
+const V={dash,req,white,black,use,pol,log:logp}[page]();
+$('#main').innerHTML=`<div class="sim">${MODE==='sim'?'Mode simulasi: data pemakaian dibuat acak dan tidak mengubah jaringan.':MODE==='windows'?'Mode Windows: hanya memantau perangkat tersambung. Izin dan limit belum diterapkan ke jaringan.':'Mode '+MODE+': perubahan diterapkan ke jaringan hotspot.'}</div>`+V;
+const qi=$('#q');if(qi&&document.activeElement===document.body)qi.focus}
+function dash(){const a=S.dev,on=a.filter(d=>d.on&&d.status==='approved'),bw=on.reduce((s,d)=>s+d.rate||0,0);
+const c=[['Perangkat terdaftar',a.length],['Terhubung sekarang',on.length],['Menunggu persetujuan',a.filter(d=>d.status==='pending').length],['Whitelist',a.filter(d=>d.status==='approved').length],['Blacklist',a.filter(d=>d.status==='blocked').length],['Sesi aktif',on.length]];
+const h=S.hist,mx=Math.max(...h,10),pts=h.map((v,i)=>`${i*(600/29)},${100-v/mx*90}`).join(' ');
+return`<h1>Dasbor</h1><p class="sub">Ringkasan akses hotspot saat ini.</p><div class="stats">${c.map(x=>`<div class="st"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>
+<div class="panel"><h2>Bandwidth total (Mbps, 30 pembacaan terakhir)</h2><svg viewBox="0 0 600 100" width="100%" height="120" preserveAspectRatio="none" role="img" aria-label="Grafik bandwidth"><polyline points="${pts}" fill="none" stroke="var(--pri)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="panel"><h2>Aktivitas terbaru</h2>${S.log.slice(0,6).map(l=>`<div><small style="color:var(--mut)">${dt(l.t)}</small> ${esc(l.m)}</div>`).join('')}</div>`}
+function req(){const l=filt(S.dev.filter(mine)).sort((a,b)=>(b.status==='pending')-(a.status==='pending'));
+const rows=l.map(d=>`<tr><td>${who(d)}</td><td>${devc(d)}</td><td>${d.purpose}<small>${esc(d.reason||'-')}</small></td><td>${pill(d.status)}${d.end&&d.status!=='pending'?`<small>s/d ${dt(d.end)}</small>`:''}</td><td>${role==='admin'?(d.status==='pending'?`<button class="btn s p" data-a="approve" data-id="${d.id}">Setujui</button><button class="btn s d" data-a="reject" data-id="${d.id}">Tolak</button>`:'')+`<button class="btn s" data-a="edit" data-id="${d.id}">Ubah</button>`:''}<button class="btn s d" data-a="del" data-id="${d.id}">Hapus</button></td></tr>`);
+return`<h1>${role==='admin'?'Permintaan akses':'Perangkat saya'}</h1><p class="sub">${role==='admin'?'Tinjau pendaftaran perangkat dan tentukan izinnya.':'Daftarkan perangkat dan pantau statusnya.'}</p><div class="panel">${bar(['pending','approved','rejected','suspended','expired','blocked'],'<button class="btn p" data-a="new">Daftarkan perangkat</button>')}${table(['Pemilik','Perangkat','Tujuan','Status','Aksi'],rows)}</div>`}
+function white(){const l=filt(S.dev.filter(d=>['approved','suspended','expired'].includes(d.status)));
+return`<h1>Whitelist</h1><p class="sub">Perangkat yang pernah diizinkan.</p><div class="panel">${bar(['approved','suspended','expired'])}${table(['Pemilik','Perangkat','Kebijakan','Masa berlaku','Aksi'],l.map(d=>`<tr><td>${who(d)}</td><td>${devc(d)}</td><td>${d.purpose}<small>${d.policy} · ${d.bw} Mbps</small></td><td>${pill(d.status)}<small>${dt(d.start)} – ${dt(d.end)}</small></td><td><button class="btn s" data-a="perm" data-id="${d.id}">Ubah izin</button>${d.status==='approved'?`<button class="btn s" data-a="susp" data-id="${d.id}">Tangguhkan</button>`:d.status==='suspended'?`<button class="btn s" data-a="resume" data-id="${d.id}">Aktifkan</button>`:''}<button class="btn s d" data-a="revoke" data-id="${d.id}">Cabut</button><button class="btn s d" data-a="block" data-id="${d.id}">Blokir</button></td></tr>`))}</div>`}
+function black(){const l=filt(S.dev.filter(d=>d.status==='blocked'));
+return`<h1>Blacklist</h1><p class="sub">Perangkat yang diblokir dan alasannya.</p><div class="panel">${bar([])}${table(['Pemilik','Perangkat','Alasan','Diblokir oleh','Aksi'],l.map(d=>`<tr><td>${who(d)}</td><td>${devc(d)}</td><td>${esc(d.block)}</td><td>${d.by}</td><td><button class="btn s" data-a="unblock" data-id="${d.id}">Buka blokir</button></td></tr>`))}</div>`}
+function use(){const l=S.dev.filter(d=>d.status==='approved'&&d.on);
+return`<h1>Pemakaian hotspot</h1><p class="sub">Sesi yang sedang berjalan (simulasi).</p><div class="panel">${table(['Perangkat','Tujuan','Terhubung sejak','Durasi','Data','Kecepatan'],l.map(d=>`<tr><td>${devc(d)}<small>${esc(d.owner)}</small></td><td>${d.purpose}</td><td>${dt(d.since)}</td><td>${dur(Date.now()-d.since)}</td><td>${(d.usage/1024).toFixed(2)} GB</td><td>${(d.rate||0).toFixed(1)} / ${d.bw} Mbps${d.rate>d.bw*.9?' <span class="pill pending">Mendekati batas</span>':''}</td></tr>`))}</div>`}
+function pol(){return`<h1>Kebijakan akses</h1><p class="sub">Kategori yang boleh diakses sesuai tujuan penggunaan.</p><div class="pols">${Object.entries(S.policies).map(([k,v])=>`<div class="pol"><h3>${k}</h3>${v.map(c=>`<span class="tag">${c}</span>`).join('')||'<small>Tanpa akses</small>'}<div style="margin-top:10px"><button class="btn s" data-a="pedit" data-k="${k}">Ubah</button></div></div>`).join('')}</div>`}
+function logp(){return`<h1>Riwayat aktivitas</h1><p class="sub">Semua tindakan penting tercatat di sini.</p><div class="panel">${table(['Waktu','Kejadian'],S.log.map(l=>`<tr><td>${dt(l.t)}</td><td>${esc(l.m)}</td></tr>`))}</div>`}
+const dlg=$('#dlg');
+function modal(html,ok){dlg.innerHTML=`<form method="dialog" id="f">${html}<div class="acts"><button class="btn" value="x" type="button" onclick="dlg.close()">Batal</button><button class="btn p" type="submit">OK</button></div></form>`;dlg.showModal();$('#f').onsubmit=e=>{e.preventDefault();ok(Object.fromEntries(new FormData(e.target)),new FormData(e.target));dlg.close();save();render()}}
+const ask=(msg,fn)=>modal(`<p>${msg}</p>`,fn);
+const opt=(a,v)=>a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+const P=()=>Object.keys(S.policies);
+function permForm(d,title){const days=Math.max(1,Math.round(((d.end||Date.now()+7*D)-(d.start||Date.now()))/D));return`<h2>${title}</h2><label>Kebijakan</label><select name="policy">${opt(P(),d.policy||(P().includes(d.purpose)?d.purpose:'Personal'))}</select><label>Durasi (hari)</label><input name="days" type="number" min="1" max="365" value="${days}" required><label>Batas bandwidth (Mbps)</label><input name="bw" type="number" min="1" max="100" value="${d.bw||5}" required>`}
+function applyPerm(d,f){d.policy=f.policy;d.bw=+f.bw;d.start=d.start||Date.now();d.end=Date.now()+f.days*D}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){page=g.dataset.go;q=fs='';return render()}
+const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=find(b.dataset.id);
+if(a==='new')modal(`<h2>Daftarkan perangkat</h2><label>Nama lengkap</label><input name="owner" required value="${role==='user'?ME:''}"><label>NIM / NIP</label><input name="sid" required><label>Nama perangkat</label><input name="name" required><label>MAC Address</label><input name="mac" required pattern="([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}" placeholder="AA:BB:CC:DD:EE:FF" title="Format AA:BB:CC:DD:EE:FF"><label>Jenis perangkat</label><select name="type">${opt(['Laptop','Ponsel','Tablet','Desktop'])}</select><label>Tujuan</label><select name="purpose">${opt(['Academic','Research','Administrative','Personal'])}</select><label>Durasi diminta (hari)</label><input name="days" type="number" min="1" value="7"><label>Alasan</label><textarea name="reason" required></textarea>`,f=>{if(S.dev.some(x=>x.mac.toLowerCase()===f.mac.toLowerCase()))return alert('MAC Address sudah terdaftar.');S.dev.push({id:++S.id,owner:f.owner,sid:f.sid,name:f.name,mac:f.mac.toUpperCase().replace(/-/g,':'),type:f.type,purpose:f.purpose,reason:f.reason+` (diminta ${f.days} hari)`,status:'pending',policy:'',bw:5,start:0,end:0,usage:0,on:false,since:0,by:'',block:''});log(`${f.owner} mengajukan ${f.name}`)});
+if(a==='approve')modal(permForm(d,'Setujui '+esc(d.name)),f=>{applyPerm(d,f);d.status='approved';d.on=Math.random()>.4;d.since=Date.now();d.by='Admin';log(`Admin menyetujui ${d.name} (${d.policy}, ${d.bw} Mbps)`)});
+if(a==='perm')modal(permForm(d,'Ubah izin '+esc(d.name)),f=>{applyPerm(d,f);if(d.status==='expired')d.status='approved';log(`Admin mengubah izin ${d.name}`)});
+if(a==='reject')modal(`<h2>Tolak ${esc(d.name)}</h2><label>Alasan penolakan</label><textarea name="r" required></textarea>`,f=>{d.status='rejected';d.on=false;log(`Admin menolak ${d.name}: ${f.r}`)});
+if(a==='edit')modal(`<h2>Ubah data</h2><label>Nama perangkat</label><input name="name" required value="${esc(d.name)}"><label>Tujuan</label><select name="purpose">${opt(['Academic','Research','Administrative','Personal'],d.purpose)}</select><label>Alasan</label><textarea name="reason">${esc(d.reason)}</textarea>`,f=>{Object.assign(d,f);log(`Data ${d.name} diubah`)});
+if(a==='del')ask(`Hapus ${esc(d.name)} secara permanen?`,()=>{S.dev=S.dev.filter(x=>x!==d);log(`${d.name} dihapus`)});
+if(a==='susp')ask(`Tangguhkan akses ${esc(d.name)}?`,()=>{d.status='suspended';d.on=false;log(`Admin menangguhkan ${d.name}`)});
+if(a==='resume')ask(`Aktifkan kembali ${esc(d.name)}?`,()=>{d.status='approved';log(`Admin mengaktifkan ${d.name}`)});
+if(a==='revoke')ask(`Cabut izin ${esc(d.name)}?`,()=>{d.status='expired';d.on=false;d.end=Date.now();log(`Admin mencabut izin ${d.name}`)});
+if(a==='block')modal(`<h2>Blokir ${esc(d.name)}</h2><label>Alasan</label><textarea name="r" required></textarea>`,f=>{d.status='blocked';d.on=false;d.block=f.r;d.by='Admin';log(`Admin memblokir ${d.name}: ${f.r}`)});
+if(a==='unblock')ask(`Buka blokir ${esc(d.name)}? Statusnya kembali menunggu persetujuan.`,()=>{d.status='pending';d.block='';log(`Admin membuka blokir ${d.name}`)});
+if(a==='pedit'){const k=b.dataset.k;modal(`<h2>Kebijakan ${k}</h2>${CATS.map(c=>`<label class="ck"><input type="checkbox" name="c" value="${c}" ${S.policies[k].includes(c)?'checked':''}>${c}</label>`).join('')}`,(f,fd)=>{S.policies[k]=fd.getAll('c');log(`Kebijakan ${k} diperbarui`)})}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{if(e.target.id==='fs'){fs=e.target.value;render()}});
+$('#role').onchange=e=>{role=e.target.value;page=role==='admin'?'dash':'req';render()};
+setInterval(async()=>{const n=Date.now();let ch=false,tot=0;if(MODE!=='sim'){try{const c=await api('/api/clients');S.dev.forEach(d=>{const k=c.find(z=>z.mac===d.mac.toLowerCase());if(d.status==='approved'&&d.on!==!!k){ch=true;if(k)d.since=n;log(`${d.owner} ${k?'terhubung':'terputus'} (${d.name})`)}d.on=!!k;d.rate=k?k.rate:0;if(k)d.usage=k.mb})}catch(e){}}S.dev.forEach(d=>{if(d.status==='approved'&&d.end<n){d.status='expired';d.on=false;log(`Izin ${d.name} kedaluwarsa otomatis`);ch=true}
+if(d.status==='approved'){if(MODE==='sim'&&Math.random()<.03){d.on=!d.on;if(d.on)d.since=n;log(`${d.owner} ${d.on?'terhubung':'terputus'} (${d.name})`);ch=true}
+if(MODE==='sim')d.rate=d.on?Math.min(d.bw*1.05,Math.max(.5,(d.rate||d.bw*.4)+(Math.random()-.5)*d.bw*.3)):0;if(d.on){if(MODE==='sim')d.usage+=d.rate*.25;tot+=d.rate}}else d.rate=0});
+S.hist.push(tot);S.hist.shift();save();if(!dlg.open&&(ch||['dash','use'].includes(page))&&document.activeElement.tagName!=='INPUT')render()},3000);
+render();(async()=>{try{MODE=(await api('/api/info')).mode;const st=await api('/api/state');if(st&&st.dev)S=st;else save()}catch(e){}render()})();
+</script></body></html>
